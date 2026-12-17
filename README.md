@@ -2,18 +2,20 @@
 
 用 Astro 搭建的 **AI 生成 HTML 小作品聚合站**。首页用响应式卡片网格展示所有作品，点击卡片即可打开作品；项目是纯静态输出，不引入 React、Vue 等前端框架，可以直接部署到 GitHub Pages。
 
-- 预期线上地址：<https://carreyda.github.io/pages/>
+- 线上地址：<https://carreyda.github.io/pages/>
 - 目标仓库：<https://github.com/carreyda/pages>（由当前 `git remote` 识别）
 - 技术栈：Astro 7（`output: 'static'`）+ 原生 CSS + 原生 JavaScript
 
 ## 功能
 
 - 响应式卡片网格：桌面三列、平板两列、手机单列
-- 首页显示作品总数，每张卡片有编号、配色封面、标题、简介、标签和日期
+- 首页显示作品总数，每张卡片有编号、封面、标题、简介、标签和日期
 - 原生 JS 实现的**即时搜索**和**标签筛选**：多个空格分隔的关键词按“同时包含”匹配，搜索范围为标题、简介和标签
 - 没有作品时显示友好的空状态和使用指引；筛选没有结果时也有单独提示和“重置筛选”
-- 作品封面可以放自己的截图（如「纸上旅行」），没有截图时使用 4 套内置抽象插画，按顺序自动轮换，也可以在数据里指定 `theme`
-- 已收录第一件作品「纸上旅行」：一座立体的纸艺互动车站，可以搭小火车选择目的地，逛展览馆、护照和邮局；它是单文件作品，CSS、JavaScript 与图片全部内嵌在 HTML 中
+- 作品封面可以放真实页面截图（「纸上旅行」和「事件循环小工厂」都已配上）；没有截图时使用 4 套内置抽象插画，按顺序自动轮换，也可以在数据里指定 `theme`
+- 已收录两件作品：
+  - 「纸上旅行」：一座立体的纸艺互动车站，可以搭小火车选择目的地，逛展览馆、护照和邮局；它是单文件作品，CSS、JavaScript 与图片全部内嵌在 HTML 中
+  - 「事件循环小工厂」：一座手绘等距视角的 JavaScript 工厂，跟着包裹在调用栈、Web APIs、微任务和宏任务队列间流转，一步步看懂事件循环；支持自动播放、单步、暂停、重置和状态图，同样是单文件作品
 
 ## 环境要求
 
@@ -55,9 +57,12 @@ npm run preview   # 预览 dist/ 中的生产版本，路径仍带 /pages/
 ├─ public/
 │  ├─ favicon.svg                 # 站点图标
 │  ├─ covers/
-│  │  └─ paper-travel.jpg         # 「纸上旅行」的首页卡片封面（1280 × 800）
+│  │  ├─ paper-travel.jpg         # 「纸上旅行」的首页卡片封面（1280 × 800）
+│  │  └─ event-loop.jpg           # 「事件循环小工厂」的首页卡片封面（1280 × 800）
 │  └─ demos/
-│     └─ paper-travel/            # 第一件作品「纸上旅行」
+│     ├─ paper-travel/            # 「纸上旅行」
+│     │  └─ index.html            # 单文件入口，样式、脚本和图片均已内嵌
+│     └─ event-loop/              # 「事件循环小工厂」
 │        └─ index.html            # 单文件入口，样式、脚本和图片均已内嵌
 ├─ src/
 │  ├─ components/WorkCard.astro   # 作品卡片
@@ -136,11 +141,12 @@ CSS 里的 `url(/images/bg.png)` 也应改为相对 CSS 文件的 `url("./images
 
 ### 3. 当前收录的作品
 
-当前 `works.ts` 中有一条记录「纸上旅行」，对应 `public/demos/paper-travel/index.html`。它是从桌面原样归档的单文件作品：CSS、JavaScript、图片等全部内嵌在 HTML 中，没有需要额外拷贝的同级资源文件，也无需改写相对路径。
+当前 `works.ts` 中有两条记录：
 
-- 标题取自页面的 `<title>`；
-- 简介与标签根据页面内容整理，可随时在 `works.ts` 中调整；
-- 日期按归档当天记为 `2026-12-18`，仅用于展示，可改为实际发布日期。
+- 「纸上旅行」对应 `public/demos/paper-travel/index.html`，标题取自页面的 `<title>`，简介与标签根据页面内容整理。
+- 「事件循环小工厂」对应 `public/demos/event-loop/index.html`，首页标题是原页面标题 `The Event Loop · a tiny JavaScript factory` 的意译，简介与标签根据页面正文整理。页面是英文的，除了内嵌的全部样式、脚本、SVG 和图片，只引用了 Google Fonts 和几个说明来源的外部链接；字体加载失败时会使用系统字体，不影响交互。
+- 两件作品都是单文件 HTML，没有需要额外拷贝的同级资源文件，也无需改写资源相对路径。「纸上旅行」原样归档；「事件循环小工厂」保留全部原有内容，只在 `<head>` 中补充了一行指向站点图标的相对路径引用，避免浏览器自动请求站点根目录的 `/favicon.ico` 时出现 404。日期按归档当天记为 `2026-12-18`，仅用于展示，可改为实际发布日期。
+- 以上标题、简介、标签和日期都可以随时在 `works.ts` 中调整。
 
 以后新增作品仍按上面的步骤 1、2 操作；如果把 `works` 清空为 `[]`，首页会显示“还没有作品”的友好空状态，不会报错。
 
@@ -189,8 +195,10 @@ export default defineConfig({
 
 ### 首次部署的完整步骤
 
+> 当前仓库已经完成首次部署：`main` 已推送，**Settings → Pages → Source** 已选择 **GitHub Actions**，工作流已成功运行，线上地址见上。以后只需提交并推送 `main`，会自动触发部署；以下步骤供新仓库或重新配置时参考。
+
 1. **确认本地仓库与分支**。当前工作区已识别到远程 `origin` 为 `https://github.com/carreyda/pages.git`，分支为 `main`。在 GitHub 上确保存在这个仓库（不存在就新建一个空仓库，不要勾选自动生成 README、`.gitignore` 或 License，避免和本地文件冲突）。
-2. **提交并推送本地代码**。本次配置没有替你执行任何 `git commit` 或 `git push`，确认文件后自己运行：
+2. **提交并推送本地代码**。确认文件后自己运行：
 
    ```bash
    git add .
@@ -203,7 +211,7 @@ export default defineConfig({
 3. **允许 GitHub Actions 并设置 Pages 来源**。打开仓库页面，进入 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**（不是 Deploy from a branch）。这是首次部署必须手动确认的一步，否则部署任务可能报 Pages 未启用或环境不可用。
 4. **检查 Actions 权限**。在 **Settings → Actions → General** 确认 Actions 已启用，允许仓库运行工作流。若组织策略限制，需要允许本工作流申请 `pages: write` 与 `id-token: write`。
 5. **等待部署完成**。推送 `main` 会自动触发名为 **Deploy to GitHub Pages** 的工作流；也可在仓库 **Actions** 页面选择它，点击 **Run workflow** 手动触发（手动触发前提是工作流文件已经在默认分支上）。首次运行耐心等待，确认 `build` 和 `deploy` 两个 job 都是绿色。
-6. **访问站点**。部署成功后，在 Actions 的运行详情或部署 job 输出中可以看到 `page_url`；预期地址为 <https://carreyda.github.io/pages/>。建议首次打开时顺手检查作品卡片和「纸上旅行」页面的样式、脚本与 3D 场景是否正常加载。
+6. **访问站点**。部署成功后，在 Actions 的运行详情或部署 job 输出中可以看到 `page_url`；当前地址为 <https://carreyda.github.io/pages/>。建议首次打开时顺手检查作品卡片，以及「纸上旅行」「事件循环小工厂」页面的样式、脚本和交互是否正常加载。
 7. **如果部署 job 报环境保护错误**（例如提示 `github-pages` 环境不允许该分支部署），进入仓库 **Settings → Environments → github-pages**，在 Deployment branches 中允许 `main` 分支后重新运行工作流。个人仓库通常会自动创建并放行。
 
 ## 常见问题

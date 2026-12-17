@@ -34,4 +34,14 @@ export const works: Work[] = [
     theme: 'tangerine',
     cover: 'covers/paper-travel.jpg',
   },
+  {
+    title: '事件循环小工厂',
+    description:
+      '走进一座手绘 JavaScript 小工厂，跟着包裹在调用栈、Web APIs、微任务和宏任务队列间流转，一步步看懂事件循环。',
+    path: 'demos/event-loop/',
+    tags: ['JavaScript', '互动', '可视化'],
+    date: '2026-12-18',
+    theme: 'lime',
+    cover: 'covers/event-loop.jpg',
+  },
 ];
