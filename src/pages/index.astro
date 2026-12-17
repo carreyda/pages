@@ -1,0 +1,1445 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { coverThemes, works } from '../data/works';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+// 直接指向每个作品的 index.html：Astro 开发服务器不会为 public/ 下的目录自动补 index.html，
+// 显式入口文件可以让 dev、preview 和 GitHub Pages 三种环境都能打开卡片。
+const workHref = (path: string) => {
+  const normalized = path.replace(/^\/+/, '');
+  const entry = normalized.endsWith('.html')
+    ? normalized
+    : normalized.endsWith('/')
+      ? `${normalized}index.html`
+      : `${normalized}/index.html`;
+  return `${base}${entry}`;
+};
+
+const items = works.map((work, index) => ({
+  ...work,
+  tags: work.tags ?? [],
+  theme: work.theme ?? coverThemes[index % coverThemes.length],
+  href: workHref(work.path),
+}));
+
+const workCount = items.length;
+const countText = String(workCount).padStart(2, '0');
+const allTags = [...new Set(items.flatMap((work) => work.tags))].sort((a, b) =>
+  a.localeCompare(b, 'zh-Hans-CN'),
+);
+const tagCounts = new Map<string, number>();
+for (const item of items) {
+  for (const tag of item.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const year = new Date().getFullYear();
+const pageTitle = 'AI 灵感收藏夹｜我的 HTML 小作品';
+const pageDescription =
+  '一个收藏 AI 生成 HTML 小作品的灵感陈列架。打开卡片，发现可以随手玩的小工具、小实验和奇思妙想。';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <a class="skip-link" href="#works">跳到作品列表</a>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__inner shell">
+        <header class="site-header">
+          <nav class="site-header__inner" aria-label="站点导航">
+            <a class="brand" href="#top" aria-label="AI 灵感收藏夹，回到顶部">
+              <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
+                </svg>
+              </span>
+              <span class="brand__name">AI 灵感收藏夹</span>
+              <span class="brand__sub">PAGES OF IDEAS</span>
+            </a>
+            <span class="header__edition">VOL. 01 <span aria-hidden="true">/</span> {year}</span>
+          </nav>
+        </header>
+
+        <div class="hero__body">
+          <div class="hero__copy">
+            <p class="eyebrow">
+              <span class="eyebrow__dot" aria-hidden="true"></span>
+              AI × HTML <span class="eyebrow__sep" aria-hidden="true">·</span> 灵感收藏夹
+            </p>
+            <h1 id="hero-title">
+              打开，<br />
+              <span class="hero__accent"><span class="hero__ai">AI</span> 的<span class="hero__highlight">奇思妙想</span>。</span>
+            </h1>
+            <p class="hero__lead">
+              {workCount > 0
+                ? '这里收藏着我用 AI 做出来的 HTML 小作品。每一个都是一种新玩法，挑一个喜欢的，进去玩一会儿吧。'
+                : '这里会收藏我用 AI 做出来的 HTML 小作品。陈列架正在布置中，第一件作品很快就来。'}
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#works">
+                逛逛作品
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14m0 0 6-6m-6 6-6-6" />
+                </svg>
+              </a>
+              {workCount > 0 && (
+                <a class="button button--ghost" href={items[0].href}>
+                  先玩一个
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7Z" />
+                  </svg>
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div class="hero__studio" aria-hidden="true">
+            <div class="studio__card">
+              <div class="studio__bar">
+                <span>ISSUE / 001</span>
+                <span class="studio__status"><i></i>IDEAS ON</span>
+              </div>
+              <div class="studio__orb">
+                <svg viewBox="0 0 200 200" focusable="false">
+                  <circle cx="100" cy="100" r="97" fill="#FF6534" stroke="#171713" stroke-width="2.5" />
+                  <g class="studio__orb-star" stroke="#171713" stroke-width="12" stroke-linecap="round">
+                    <path d="M100 40V160M40 100H160M58 58l84 84M142 58l-84 84" />
+                  </g>
+                  <circle cx="55" cy="45" r="5" fill="#FFF3D8" />
+                  <circle cx="152" cy="146" r="4" fill="#FFF3D8" />
+                  <path d="m42 129 6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#D6EF6A" stroke="#171713" stroke-width="2" />
+                </svg>
+              </div>
+              <p class="studio__caption">把好奇心，<br />做成小作品。</p>
+            </div>
+
+            <div class="studio__note">
+              <span class="studio__note-kicker">BUILT WITH</span>
+              <strong>AI <i>×</i> HTML</strong>
+              <small>tiny ideas, big fun.</small>
+            </div>
+
+            <div class="studio__pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5c.7 5.9 3.3 8.6 9.3 9.6v1.8c-6 1-8.6 3.7-9.3 9.6h-1.8c-.7-5.9-3.3-8.6-9.3-9.6v-1.8c6-1 8.6-3.7 9.3-9.6Z" />
+              </svg>
+              今天也有新点子
+            </div>
+
+            <div class="studio__seal">
+              <span>COLLECTED</span>
+              <strong>{countText}</strong>
+              <small>WORKS</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="works shell"
+      id="works"
+      aria-labelledby="works-title"
+      data-works
+      data-total={workCount}
+    >
+      <div class="works__heading">
+        <div class="works__heading-copy">
+          <p class="section-label"><span>01</span> THE COLLECTION</p>
+          <h2 id="works-title">作品陈列架</h2>
+          <p class="works__sub">
+            {workCount > 0
+              ? '每一件都装着一个点子。点击卡片，去试试看。'
+              : '架子已经搭好，就差你的第一件作品了。'}
+          </p>
+        </div>
+        <div class="works__count" aria-live="polite" aria-atomic="true">
+          <span class="works__count-number" data-count>{countText}</span>
+          <span class="works__count-unit">
+            <span class="works__count-label">件作品</span>
+            <small class="works__count-note" data-count-note>
+              {workCount > 0 ? '所有作品 · 持续更新' : '等待第一件作品'}
+            </small>
+          </span>
+        </div>
+      </div>
+
+      {workCount > 0 ? (
+        <>
+          <div class="works__toolbar" data-toolbar hidden>
+            <div class="filters" role="group" aria-label="按标签筛选作品">
+              <button class="filter" type="button" data-tag-filter aria-pressed="true" aria-label="全部作品">
+                <span>全部</span>
+                <span class="filter__count" aria-hidden="true">{workCount}</span>
+              </button>
+              {allTags.map((tag) => (
+                <button
+                  class="filter"
+                  type="button"
+                  data-tag-filter
+                  data-tag={tag}
+                  aria-pressed="false"
+                  aria-label={`${tag}，${tagCounts.get(tag)} 件作品`}
+                >
+                  <span>{tag}</span>
+                  <span class="filter__count" aria-hidden="true">{tagCounts.get(tag)}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="search" role="search">
+              <label class="sr-only" for="works-search">搜索作品</label>
+              <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.8-3.8" />
+              </svg>
+              <input
+                class="search__input"
+                id="works-search"
+                type="search"
+                name="q"
+                placeholder="搜索作品…"
+                autocomplete="off"
+                spellcheck="false"
+                data-search-input
+              />
+              <button class="search__clear" type="button" aria-label="清除搜索" data-search-clear hidden>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="works__grid" data-grid>
+            {items.map((work, index) => (
+              <WorkCard
+                work={work}
+                index={index}
+                total={workCount}
+                theme={work.theme}
+                href={work.href}
+              />
+            ))}
+          </div>
+
+          <div class="works__empty state-card" data-empty-filtered hidden>
+            <div class="empty__art" aria-hidden="true">
+              <svg viewBox="0 0 240 170" focusable="false">
+                <g transform="rotate(-6 120 85)">
+                  <rect x="49" y="22" width="142" height="126" rx="25" fill="#FFF3D8" stroke="#171713" stroke-width="2.5" />
+                  <path d="M83 56v26M70 69h26" fill="none" stroke="#FF6534" stroke-width="5" stroke-linecap="round" />
+                  <path d="M148 115h20M158 105v20" fill="none" stroke="#2D4DE0" stroke-width="4" stroke-linecap="round" />
+                </g>
+                <circle cx="123" cy="82" r="43" fill="#D6EF6A" stroke="#171713" stroke-width="2.5" />
+                <circle cx="123" cy="82" r="31" fill="none" stroke="#171713" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" />
+                <path d="M108 84h9M132 84h9" fill="none" stroke="#171713" stroke-width="3.5" stroke-linecap="round" />
+                <path d="m155 116 25 25" fill="none" stroke="#171713" stroke-width="11" stroke-linecap="round" />
+                <circle cx="210" cy="38" r="7" fill="#FF6534" />
+                <circle cx="30" cy="119" r="5" fill="#2D4DE0" />
+              </svg>
+            </div>
+            <p class="empty__eyebrow">NO MATCHES · 暂时没找到</p>
+            <h3>没有找到对口的作品</h3>
+            <p>换个关键词，或者回到全部作品再看看，说不定下一个就是你的菜。</p>
+            <button class="button button--primary empty__reset" type="button" data-reset>
+              清除筛选，看看全部
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </>
+      ) : (
+        <div class="works__empty state-card works__empty--zero">
+          <div class="empty__art" aria-hidden="true">
+            <svg viewBox="0 0 240 170" focusable="false">
+              <rect x="43" y="25" width="154" height="118" rx="24" fill="#FFF3D8" stroke="#171713" stroke-width="2.5" stroke-dasharray="8 7" />
+              <circle cx="120" cy="84" r="44" fill="#D6EF6A" stroke="#171713" stroke-width="2.5" />
+              <text x="120" y="100" text-anchor="middle" font-size="52" font-weight="800" fill="#171713">?</text>
+              <circle cx="201" cy="42" r="8" fill="#FF6534" />
+              <path d="M25 79h18M34 70v18" fill="none" stroke="#171713" stroke-width="4" stroke-linecap="round" />
+              <path d="m201 112 8 5M207 131l2 9M26 121l-8 6" fill="none" stroke="#2D4DE0" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="empty__eyebrow">WORK IN PROGRESS · 敬请期待</p>
+          <h3>哎呀，陈列架还是空的。</h3>
+          <p>
+            别急，第一件作品正在路上。把 HTML 放进
+            <code>public/demos/你的作品名/</code>，再到 <code>src/data/works.ts</code> 加上一条记录，它就会出现在这里。
+          </p>
+        </div>
+      )}
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="site-footer__top">
+        <div class="footer__brand">
+          <a class="brand" href="#top" aria-label="AI 灵感收藏夹，回到顶部">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
+              </svg>
+            </span>
+            <span class="brand__name">AI 灵感收藏夹</span>
+          </a>
+          <p>用好奇心做的小东西，会一直生长。<br />下一次打开，说不定又有新发现。</p>
+        </div>
+        <div class="footer__meta">
+          <p class="footer__made">MADE WITH ASTRO × GITHUB PAGES</p>
+          <a class="footer__top-link" href="#top">
+            回到顶部
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© {year} AI 灵感收藏夹 · 保持好奇，持续创造。</span>
+        <span>100% STATIC · 0% BORING</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const section = document.querySelector<HTMLElement>('[data-works]');
+
+    if (section) {
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-work]'));
+      const toolbar = section.querySelector<HTMLElement>('[data-toolbar]');
+      const grid = section.querySelector<HTMLElement>('[data-grid]');
+      const searchInput = section.querySelector<HTMLInputElement>('[data-search-input]');
+      const clearButton = section.querySelector<HTMLButtonElement>('[data-search-clear]');
+      const tagButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-tag-filter]'));
+      const emptyFiltered = section.querySelector<HTMLElement>('[data-empty-filtered]');
+      const resetButton = section.querySelector<HTMLButtonElement>('[data-reset]');
+      const countNumber = section.querySelector<HTMLElement>('[data-count]');
+      const countNote = section.querySelector<HTMLElement>('[data-count-note]');
+
+      if (
+        toolbar &&
+        grid &&
+        searchInput &&
+        clearButton &&
+        emptyFiltered &&
+        resetButton &&
+        countNumber &&
+        countNote
+      ) {
+        const total = cards.length;
+        const pad = (value: number) => String(value).padStart(2, '0');
+        let activeTag = '';
+
+        const applyFilters = () => {
+          const rawQuery = searchInput.value.trim();
+          const tokens = rawQuery.toLowerCase().split(/\s+/).filter(Boolean);
+          let visible = 0;
+
+          for (const card of cards) {
+            let cardTags: string[] = [];
+            try {
+              cardTags = JSON.parse(card.dataset.tags ?? '[]') as string[];
+            } catch {
+              cardTags = [];
+            }
+            const text = (card.dataset.search ?? '').toLowerCase();
+            const matchesTag = !activeTag || cardTags.includes(activeTag);
+            const matchesQuery = tokens.every((token) => text.includes(token));
+            const show = matchesTag && matchesQuery;
+
+            card.hidden = !show;
+            if (show) visible += 1;
+          }
+
+          const isFiltering = activeTag !== '' || rawQuery !== '';
+          countNumber.textContent = pad(visible);
+          countNote.textContent = isFiltering
+            ? `当前显示 · 共 ${pad(total)} 件`
+            : '所有作品 · 持续更新';
+          grid.hidden = visible === 0;
+          emptyFiltered.hidden = visible !== 0;
+          clearButton.hidden = searchInput.value.length === 0;
+        };
+
+        const resetFilters = () => {
+          activeTag = '';
+          searchInput.value = '';
+          for (const button of tagButtons) {
+            button.setAttribute('aria-pressed', String(button.dataset.tag === undefined));
+          }
+          applyFilters();
+        };
+
+        for (const button of tagButtons) {
+          button.addEventListener('click', () => {
+            activeTag = button.dataset.tag ?? '';
+            for (const other of tagButtons) {
+              other.setAttribute('aria-pressed', String(other === button));
+            }
+            applyFilters();
+          });
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+        searchInput.addEventListener('search', applyFilters);
+        clearButton.addEventListener('click', () => {
+          searchInput.value = '';
+          applyFilters();
+          searchInput.focus();
+        });
+        resetButton.addEventListener('click', () => {
+          resetFilters();
+          searchInput.focus();
+        });
+
+        toolbar.hidden = false;
+        applyFilters();
+      }
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .shell {
+    width: calc(100% - 2 * var(--gutter));
+    max-width: var(--content-width);
+    margin-inline: auto;
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .hero::before {
+    position: absolute;
+    top: -240px;
+    right: -160px;
+    z-index: -1;
+    width: 720px;
+    height: 720px;
+    pointer-events: none;
+    content: "";
+    background: radial-gradient(circle, rgb(214 239 106 / 64%) 0%, rgb(214 239 106 / 22%) 44%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero__inner {
+    padding-top: clamp(18px, 2.4vw, 28px);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .brand {
+    display: inline-flex;
+    gap: 11px;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .brand__mark {
+    display: grid;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    color: var(--acid);
+    background: var(--ink);
+    border-radius: 12px;
+    place-items: center;
+    transform: rotate(-4deg);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .brand:hover .brand__mark {
+    transform: rotate(4deg) scale(1.04);
+  }
+
+  .brand__mark svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .brand__name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .brand__sub {
+    padding-left: 12px;
+    margin-left: 3px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    border-left: 1.5px solid var(--line-strong);
+  }
+
+  .header__edition {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+
+  .header__edition span {
+    margin-inline: 4px;
+    color: var(--orange);
+  }
+
+  .hero__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.93fr);
+    gap: clamp(24px, 4vw, 58px);
+    align-items: center;
+    padding-top: clamp(40px, 5.2vw, 72px);
+    padding-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .hero__copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    padding: 8px 14px;
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.045em;
+    background: rgb(255 250 240 / 76%);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .eyebrow__dot {
+    width: 8px;
+    height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgb(255 101 52 / 18%);
+    animation: blink 2.6s ease-in-out infinite;
+  }
+
+  .eyebrow__sep {
+    color: var(--ink-muted);
+  }
+
+  h1 {
+    margin: 28px 0 0;
+    font-size: clamp(2.25rem, 11.3vw, 5rem);
+    font-weight: 800;
+    line-height: 1.13;
+    letter-spacing: -0.048em;
+    text-wrap: balance;
+  }
+
+  .hero__accent {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .hero__ai {
+    color: var(--blue);
+    letter-spacing: -0.065em;
+  }
+
+  .hero__highlight {
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+  }
+
+  .hero__highlight::after {
+    position: absolute;
+    right: -0.06em;
+    bottom: 0.045em;
+    left: 0.01em;
+    z-index: -1;
+    height: 0.255em;
+    content: "";
+    background: var(--orange);
+    border-radius: 999px;
+    transform: rotate(-1.2deg);
+  }
+
+  .hero__lead {
+    max-width: 31em;
+    margin: 26px 0 0;
+    color: var(--ink-muted);
+    font-size: clamp(0.96rem, 1.25vw, 1.05rem);
+    line-height: 1.95;
+    text-wrap: pretty;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 32px;
+  }
+
+  .button {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 12px 24px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    transition:
+      transform 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      background-color 0.25s ease;
+  }
+
+  .button svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+  }
+
+  .button--primary {
+    color: var(--cream);
+    background: var(--ink);
+    box-shadow: 4px 4px 0 var(--orange);
+  }
+
+  .button--primary:hover {
+    background: #282820;
+    box-shadow: 6px 6px 0 var(--orange);
+    transform: translate(-2px, -2px);
+  }
+
+  .button--primary:hover svg {
+    transform: translateY(3px);
+  }
+
+  .button--ghost {
+    background: rgb(255 250 240 / 60%);
+  }
+
+  .button--ghost:hover {
+    background: var(--cream);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: translate(-2px, -2px);
+  }
+
+  .button:active {
+    box-shadow: none;
+    transform: translate(1px, 1px);
+  }
+
+  /* Hero illustration: a little collection poster made of CSS and SVG. */
+  .hero__studio {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1 / 1.06;
+    margin-inline: auto;
+  }
+
+  .hero__studio::before {
+    position: absolute;
+    inset: 14% 2% 4% 2%;
+    z-index: -2;
+    content: "";
+    background: var(--acid);
+    border-radius: 48% 52% 45% 55% / 54% 46% 54% 46%;
+    opacity: 0.76;
+    transform: rotate(-9deg);
+  }
+
+  .hero__studio::after {
+    position: absolute;
+    right: -8%;
+    bottom: 12%;
+    z-index: -3;
+    width: 64%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    content: "";
+    background-image: radial-gradient(var(--ink) 1.6px, transparent 1.8px);
+    background-size: 14px 14px;
+    border-radius: 50%;
+    opacity: 0.23;
+  }
+
+  .studio__card {
+    position: absolute;
+    top: 3%;
+    left: 7%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 71%;
+    aspect-ratio: 0.8;
+    padding: 6.5% 7%;
+    background: var(--blue);
+    border: 2px solid var(--ink);
+    border-radius: 30px;
+    box-shadow: 10px 12px 0 var(--ink);
+    transform: rotate(5deg);
+  }
+
+  .studio__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: clamp(0.48rem, 1.2vw, 0.62rem);
+    font-weight: 600;
+    letter-spacing: 0.09em;
+  }
+
+  .studio__status {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .studio__status i {
+    width: 6px;
+    height: 6px;
+    background: var(--acid);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgb(214 239 106 / 18%);
+  }
+
+  .studio__orb {
+    width: 62%;
+    margin: 8.5% auto 0;
+  }
+
+  .studio__orb svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(5px 6px 0 var(--ink));
+  }
+
+  .studio__orb-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: slow-spin 26s linear infinite;
+  }
+
+  .studio__caption {
+    margin: auto 0 0;
+    color: var(--cream);
+    font-size: clamp(1rem, 2.25vw, 1.32rem);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  .studio__note {
+    position: absolute;
+    top: 10%;
+    right: 1%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 43%;
+    padding: 5% 5.5% 4.5%;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 5px 6px 0 var(--ink);
+    transform: rotate(8deg);
+    animation: note-float 7s ease-in-out infinite;
+  }
+
+  .studio__note-kicker {
+    font-family: var(--font-mono);
+    font-size: clamp(0.48rem, 1.1vw, 0.62rem);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+
+  .studio__note strong {
+    font-size: clamp(1.02rem, 2.5vw, 1.48rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .studio__note strong i {
+    color: var(--orange);
+    font-style: normal;
+  }
+
+  .studio__note small {
+    margin-top: 3px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: clamp(0.45rem, 1vw, 0.58rem);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .studio__pill {
+    position: absolute;
+    bottom: 9%;
+    left: 0;
+    z-index: 4;
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    padding: 9px 15px;
+    color: var(--ink);
+    font-size: clamp(0.7rem, 1.6vw, 0.84rem);
+    font-weight: 700;
+    line-height: 1.3;
+    background: var(--acid);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 4px 5px 0 var(--ink);
+    transform: rotate(-6deg);
+    white-space: nowrap;
+  }
+
+  .studio__pill svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .studio__seal {
+    position: absolute;
+    right: 4%;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: clamp(92px, 25%, 118px);
+    aspect-ratio: 1;
+    color: var(--acid);
+    font-family: var(--font-mono);
+    line-height: 1;
+    background: var(--ink);
+    border: 3px solid var(--cream);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 2px rgb(23 23 19 / 18%);
+    transform: rotate(8deg);
+  }
+
+  .studio__seal::before {
+    position: absolute;
+    inset: 7px;
+    pointer-events: none;
+    content: "";
+    border: 1px dashed rgb(214 239 106 / 45%);
+    border-radius: 50%;
+  }
+
+  .studio__seal span,
+  .studio__seal small {
+    color: var(--cream);
+    font-size: clamp(0.42rem, 1vw, 0.52rem);
+    font-weight: 600;
+    letter-spacing: 0.13em;
+  }
+
+  .studio__seal strong {
+    margin: 5px 0 4px;
+    font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes slow-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes note-float {
+    0%,
+    100% {
+      transform: rotate(8deg) translateY(0);
+    }
+    50% {
+      transform: rotate(6.5deg) translateY(-7px);
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* Collection */
+  .works {
+    padding-top: clamp(64px, 8vw, 108px);
+    scroll-margin-top: 20px;
+  }
+
+  .works__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .section-label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0 0 13px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .section-label::before {
+    width: 24px;
+    height: 2px;
+    content: "";
+    background: var(--orange);
+    border-radius: 999px;
+  }
+
+  .section-label span {
+    color: var(--orange);
+  }
+
+  .works__heading h2 {
+    margin: 0;
+    font-size: clamp(2rem, 4.4vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+  }
+
+  .works__sub {
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+    line-height: 1.75;
+  }
+
+  .works__count {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 11px;
+    align-items: center;
+    padding-bottom: 3px;
+  }
+
+  .works__count-number {
+    color: var(--blue);
+    font-family: var(--font-mono);
+    font-size: clamp(2.7rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .works__count-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .works__count-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .works__count-note {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .works__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px 20px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    margin-bottom: 28px;
+    background: rgb(255 250 240 / 72%);
+    border: 1.5px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 3px 4px 0 rgb(23 23 19 / 14%);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .filter {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    padding: 8px 13px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .filter:hover {
+    background: rgb(23 23 19 / 5%);
+    border-color: var(--line-strong);
+  }
+
+  .filter[aria-pressed="true"] {
+    color: var(--cream);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .filter__count {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+  }
+
+  .filter[aria-pressed="true"] .filter__count {
+    color: var(--acid);
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 200px;
+    min-width: 185px;
+    max-width: 280px;
+  }
+
+  .search__icon {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    color: var(--ink-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .search__input {
+    width: 100%;
+    padding: 9px 38px 9px 37px;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    outline: none;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .search__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search__input::placeholder {
+    color: #898374;
+  }
+
+  .search__input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgb(45 77 224 / 20%);
+  }
+
+  .search__clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--ink);
+    cursor: pointer;
+    background: rgb(23 23 19 / 8%);
+    border: 0;
+    border-radius: 50%;
+    place-items: center;
+    transform: translateY(-50%);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .search__clear:hover {
+    color: var(--cream);
+    background: var(--ink);
+  }
+
+  .works__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 2.5vw, 32px);
+  }
+
+  /* Friendly empty states */
+  .works__empty {
+    padding: clamp(36px, 6vw, 64px) 24px;
+    text-align: center;
+    background: rgb(255 250 240 / 62%);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 28px;
+  }
+
+  .empty__art {
+    width: clamp(140px, 19vw, 188px);
+    margin: 0 auto 20px;
+  }
+
+  .empty__art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .empty__eyebrow {
+    margin: 0 0 10px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .works__empty h3 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.05rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+
+  .works__empty p:not(.empty__eyebrow) {
+    max-width: 34em;
+    margin: 12px auto 0;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+    line-height: 1.85;
+  }
+
+  .works__empty code {
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    word-break: break-word;
+    background: rgb(23 23 19 / 7%);
+    border-radius: 6px;
+  }
+
+  .empty__reset {
+    margin-top: 22px;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding: clamp(36px, 5vw, 54px) 0 26px;
+    margin-top: clamp(78px, 11vw, 140px);
+    overflow: hidden;
+    color: var(--cream);
+    background: var(--ink);
+    border-radius: 36px 36px 0 0;
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .footer__brand {
+    max-width: 28rem;
+  }
+
+  .footer__brand .brand {
+    color: var(--cream);
+  }
+
+  .footer__brand .brand__mark {
+    color: var(--ink);
+    background: var(--acid);
+  }
+
+  .footer__brand p {
+    margin: 14px 0 0;
+    color: #b9b3a6;
+    font-size: 0.9rem;
+    line-height: 1.85;
+  }
+
+  .footer__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    align-items: flex-end;
+  }
+
+  .footer__made {
+    margin: 0;
+    color: #b9b3a6;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.07em;
+  }
+
+  .footer__top-link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 15px;
+    color: var(--cream);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgb(255 250 240 / 30%);
+    border-radius: 999px;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .footer__top-link:hover {
+    color: var(--ink);
+    background: var(--cream);
+  }
+
+  .footer__top-link svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    justify-content: space-between;
+    padding-top: 21px;
+    margin-top: 36px;
+    color: #969184;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.6;
+    letter-spacing: 0.035em;
+    border-top: 1px solid rgb(255 250 240 / 16%);
+  }
+
+  @media (min-width: 901px) {
+    h1 {
+      font-size: clamp(2.8rem, 5.6vw, 5rem);
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .works__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero__body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 34px;
+      padding-top: clamp(36px, 7vw, 58px);
+    }
+
+    .hero__copy {
+      max-width: 720px;
+    }
+
+    .hero__studio {
+      width: min(100%, 430px);
+      margin-top: 4px;
+    }
+
+    .works {
+      padding-top: clamp(52px, 8vw, 76px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .brand__sub {
+      display: none;
+    }
+
+    .hero::before {
+      top: -120px;
+      right: -280px;
+    }
+
+    .hero__studio {
+      width: min(100%, 350px);
+    }
+
+    .studio__card {
+      border-radius: 24px;
+      box-shadow: 7px 9px 0 var(--ink);
+    }
+
+    .studio__note {
+      border-radius: 17px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .studio__pill {
+      padding: 7px 12px;
+      box-shadow: 3px 4px 0 var(--ink);
+    }
+
+    .button {
+      min-height: 46px;
+      padding: 11px 20px;
+    }
+
+    .hero__lead {
+      margin-top: 22px;
+    }
+
+    .hero__lead br {
+      display: none;
+    }
+
+    .hero__actions {
+      margin-top: 25px;
+    }
+
+    .works__heading {
+      margin-bottom: 22px;
+    }
+
+    .works__toolbar {
+      gap: 11px;
+      align-items: stretch;
+      padding: 11px;
+      border-radius: 19px;
+    }
+
+    .filters {
+      flex-wrap: nowrap;
+      width: 100%;
+      padding-bottom: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter {
+      flex: 0 0 auto;
+    }
+
+    .search {
+      flex-basis: 100%;
+      max-width: none;
+      width: 100%;
+    }
+
+    .works__empty {
+      border-radius: 23px;
+    }
+
+    .footer__meta {
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .site-footer {
+      border-radius: 27px 27px 0 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .works__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio__orb-star,
+    .studio__note,
+    .eyebrow__dot {
+      animation: none;
+    }
+  }
+</style>

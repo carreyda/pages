@@ -1,0 +1,501 @@
+---
+import type { CoverTheme, Work } from '../data/works';
+
+interface Props {
+  work: Work;
+  index: number;
+  total: number;
+  theme: CoverTheme;
+  href: string;
+}
+
+const { work, index, total, theme, href } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+const totalLabel = String(total).padStart(2, '0');
+const tags = work.tags ?? [];
+const searchText = [work.title, work.description, ...tags]
+  .join(' ')
+  .toLowerCase();
+const formattedDate = work.date ? work.date.replaceAll('-', '.') : null;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const coverSrc = work.cover ? `${base}${work.cover.replace(/^\/+/, '')}` : null;
+---
+
+<article
+  class={`work-card work-card--${theme}${coverSrc ? ' work-card--has-cover' : ''}`}
+  data-work
+  data-tags={JSON.stringify(tags)}
+  data-search={searchText}
+>
+  <a class="work-link" href={href} aria-label={`打开作品：${work.title}`}>
+    <div class="work-cover" aria-hidden="true">
+      <span class="work-cover__tag">NO. {number}</span>
+      <span class="work-cover__arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7M8 7h9v9" />
+        </svg>
+      </span>
+
+      {theme === 'tangerine' && (
+        <svg class="cover-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <pattern id={`cover-grid-${index}`} width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M36 0H0v36" fill="none" stroke="#171713" stroke-opacity=".18" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="640" height="360" fill="#FF6B3F" />
+          <rect width="640" height="360" fill={`url(#cover-grid-${index})`} />
+
+          <g class="art-pop">
+            <circle cx="424" cy="190" r="120" fill="#FFF3D8" stroke="#171713" stroke-width="3" />
+            <circle cx="397" cy="166" r="7" fill="#171713" />
+            <circle cx="451" cy="166" r="7" fill="#171713" />
+            <path d="M397 201c18 17 42 17 60 0" fill="none" stroke="#171713" stroke-width="6" stroke-linecap="round" />
+          </g>
+
+          <path d="M54 360V240c0-58 47-105 105-105s105 47 105 105v120Z" fill="#2D4DE0" stroke="#171713" stroke-width="3" />
+          <path d="M101 360V250c0-32 26-58 58-58s58 26 58 58v110Z" fill="#D6EF6A" stroke="#171713" stroke-width="3" />
+          <circle cx="159" cy="270" r="11" fill="#171713" />
+
+          <g transform="translate(118 98)">
+            <g class="art-spin" stroke="#171713" stroke-width="15" stroke-linecap="round">
+              <path d="M0-38V38M-38 0H38M-27-27 27 27M27-27-27 27" />
+            </g>
+          </g>
+
+          <g transform="rotate(-8 287 72)">
+            <rect x="211" y="52" width="152" height="40" rx="20" fill="#171713" />
+            <text x="287" y="78" text-anchor="middle" fill="#FFF3D8" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="2">AI × HTML</text>
+          </g>
+
+          <g transform="translate(528 278) rotate(-10)">
+            <rect width="28" height="28" fill="#171713" />
+            <rect x="28" width="28" height="28" fill="#FFF3D8" />
+            <rect y="28" width="28" height="28" fill="#FFF3D8" />
+            <rect x="28" y="28" width="28" height="28" fill="#171713" />
+            <rect width="56" height="56" fill="none" stroke="#171713" stroke-width="3" />
+          </g>
+          <path d="M564 82v30M549 97h30" fill="none" stroke="#FFF3D8" stroke-width="5" stroke-linecap="round" />
+          <circle cx="320" cy="296" r="9" fill="#171713" />
+        </svg>
+      )}
+
+      {theme === 'cobalt' && (
+        <svg class="cover-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <pattern id={`cover-dots-${index}`} width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="2" fill="#FFF3D8" opacity=".28" />
+            </pattern>
+          </defs>
+          <rect width="640" height="360" fill="#2949E3" />
+          <rect width="640" height="360" fill={`url(#cover-dots-${index})`} />
+
+          <path d="M56 360V215c0-55 44-99 99-99s99 44 99 99v145Z" fill="#FFF3D8" stroke="#171713" stroke-width="3" />
+          <g transform="translate(155 224)">
+            <g class="art-spin" stroke="#171713" stroke-width="16" stroke-linecap="round">
+              <path d="M0-48V48M-48 0H48M-34-34 34 34M34-34-34 34" />
+            </g>
+          </g>
+
+          <g class="art-pop">
+            <circle cx="447" cy="186" r="122" fill="#FF6B3F" stroke="#171713" stroke-width="3" />
+            <circle cx="447" cy="186" r="70" fill="#D6EF6A" stroke="#171713" stroke-width="3" />
+            <g transform="translate(423 162)">
+              <rect width="24" height="24" fill="#171713" />
+              <rect x="24" width="24" height="24" fill="#FFF3D8" />
+              <rect y="24" width="24" height="24" fill="#FFF3D8" />
+              <rect x="24" y="24" width="24" height="24" fill="#171713" />
+            </g>
+          </g>
+
+          <path d="M566 82v34M549 99h34" fill="none" stroke="#FFF3D8" stroke-width="6" stroke-linecap="round" />
+          <g transform="rotate(-5 294 305)">
+            <rect x="220" y="286" width="148" height="38" rx="19" fill="#D7C7FF" stroke="#171713" stroke-width="3" />
+            <text x="294" y="311" text-anchor="middle" fill="#171713" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="2.5">STAY CURIOUS</text>
+          </g>
+          <circle cx="336" cy="72" r="8" fill="#D6EF6A" />
+        </svg>
+      )}
+
+      {theme === 'lime' && (
+        <svg class="cover-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <pattern id={`cover-dots-${index}`} width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="2.2" fill="#171713" opacity=".2" />
+            </pattern>
+          </defs>
+          <rect width="640" height="360" fill="#D6EF6A" />
+          <rect width="640" height="360" fill={`url(#cover-dots-${index})`} />
+
+          <g class="art-pop">
+            <circle cx="185" cy="225" r="128" fill="#2D4DE0" stroke="#171713" stroke-width="3" />
+            <g transform="translate(185 225)">
+              <g class="art-spin" stroke="#FF6B3F" stroke-width="18" stroke-linecap="round">
+                <path d="M0-58V58M-58 0H58M-41-41 41 41M41-41-41 41" />
+              </g>
+            </g>
+          </g>
+
+          <g transform="rotate(7 476 184)">
+            <g class="art-pop">
+              <rect x="370" y="81" width="212" height="206" rx="34" fill="#FFF3D8" stroke="#171713" stroke-width="3" />
+              <circle cx="424" cy="137" r="16" fill="#FF6B3F" stroke="#171713" stroke-width="3" />
+              <path d="M373 137h22" stroke="#171713" stroke-width="3" stroke-linecap="round" />
+              <path d="M454 137h86M402 190h138M402 220h100M402 250h68" fill="none" stroke="#171713" stroke-width="10" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <path d="M112 74v26M99 87h26" fill="none" stroke="#171713" stroke-width="5" stroke-linecap="round" />
+          <circle cx="566" cy="322" r="12" fill="#171713" />
+          <circle cx="604" cy="304" r="6" fill="#2D4DE0" />
+        </svg>
+      )}
+
+      {theme === 'lilac' && (
+        <svg class="cover-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <pattern id={`cover-grid-${index}`} width="38" height="38" patternUnits="userSpaceOnUse">
+              <path d="M38 0H0v38" fill="none" stroke="#171713" stroke-opacity=".16" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="640" height="360" fill="#DDD0FF" />
+          <rect width="640" height="360" fill={`url(#cover-grid-${index})`} />
+
+          <g class="art-pop">
+            <circle cx="465" cy="200" r="132" fill="#FF6B3F" stroke="#171713" stroke-width="3" />
+            <circle cx="465" cy="200" r="84" fill="none" stroke="#FFF3D8" stroke-width="11" />
+            <circle cx="465" cy="200" r="54" fill="#2D4DE0" stroke="#171713" stroke-width="3" />
+            <g transform="translate(465 200)">
+              <g class="art-spin" stroke="#D6EF6A" stroke-width="11" stroke-linecap="round">
+                <path d="M0-31V31M-31 0H31M-22-22 22 22M22-22-22 22" />
+              </g>
+            </g>
+          </g>
+
+          <path d="M38 360V235c0-58 47-105 105-105s105 47 105 105v125Z" fill="#FFF3D8" stroke="#171713" stroke-width="3" />
+          <g transform="translate(90 266)">
+            <g class="art-pop">
+              <rect width="28" height="28" fill="#171713" />
+              <rect x="28" width="28" height="28" fill="#2D4DE0" />
+              <rect x="56" width="28" height="28" fill="#171713" />
+              <rect y="28" width="28" height="28" fill="#2D4DE0" />
+              <rect x="28" y="28" width="28" height="28" fill="#171713" />
+              <rect x="56" y="28" width="28" height="28" fill="#2D4DE0" />
+              <rect width="84" height="56" fill="none" stroke="#171713" stroke-width="3" />
+            </g>
+          </g>
+
+          <path d="M280 279c18-16 34 16 52 0s34 16 52 0" fill="none" stroke="#171713" stroke-width="4" stroke-linecap="round" />
+          <path d="M556 88v28M542 102h28" fill="none" stroke="#171713" stroke-width="5" stroke-linecap="round" />
+          <circle cx="290" cy="94" r="7" fill="#171713" />
+        </svg>
+      )}
+
+      {coverSrc && (
+        <img
+          class="cover-image"
+          src={coverSrc}
+          alt=""
+          width="1280"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+    </div>
+
+    <div class="work-body">
+      {(tags.length > 0 || formattedDate) && (
+        <div class="work-meta">
+          {tags.length > 0 ? (
+            <ul class="work-tags" aria-label="作品标签">
+              {tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          ) : (
+            <span></span>
+          )}
+          {formattedDate && <time class="work-date" datetime={work.date}>{formattedDate}</time>}
+        </div>
+      )}
+      <h3 class="work-title">{work.title}</h3>
+      <p class="work-description">{work.description}</p>
+      <div class="work-action" aria-hidden="true">
+        <span class="work-action__label">打开作品</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+        </svg>
+      </div>
+    </div>
+  </a>
+  <span class="sr-only">第 {number} 件，共 {totalLabel} 件作品</span>
+</article>
+
+<style>
+  .work-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--cream);
+    border: 1.5px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 6px 7px 0 var(--ink);
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
+  }
+
+  .work-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 12px 0 var(--ink);
+  }
+
+  .work-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .work-link:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: -6px;
+    border-radius: 26px;
+  }
+
+  .work-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--orange);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .cover-svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .work-card:hover .cover-svg {
+    transform: scale(1.035);
+  }
+
+  .work-card--has-cover .cover-svg {
+    display: none;
+  }
+
+  .cover-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .work-card:hover .cover-image {
+    transform: scale(1.035);
+  }
+
+  .work-cover__tag {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    background: var(--ink);
+    border-radius: 999px;
+  }
+
+  .work-cover__tag::before {
+    width: 6px;
+    height: 6px;
+    content: "";
+    background: var(--acid);
+    border-radius: 50%;
+  }
+
+  .work-cover__arrow {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    transition:
+      transform 0.35s var(--ease-out),
+      background-color 0.35s ease;
+  }
+
+  .work-cover__arrow svg {
+    width: 19px;
+    height: 19px;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .work-card:hover .work-cover__arrow {
+    background: var(--acid);
+    transform: rotate(8deg);
+  }
+
+  .work-card:hover .work-cover__arrow svg {
+    transform: translate(1px, -1px);
+  }
+
+  .art-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .art-pop {
+    transform-box: fill-box;
+    transition: transform 0.65s var(--ease-out);
+  }
+
+  .work-card:hover .art-spin {
+    transform: rotate(45deg);
+  }
+
+  .work-card:hover .art-pop {
+    transform: translateY(-8px);
+  }
+
+  .work-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 23px 26px 24px;
+  }
+
+  .work-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    margin-bottom: 13px;
+  }
+
+  .work-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .work-tags li {
+    padding: 4px 10px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    background: rgba(23, 23, 19, 0.045);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+
+  .work-date {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
+  .work-title {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.4vw, 1.95rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .work-description {
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+    line-height: 1.78;
+    text-wrap: pretty;
+  }
+
+  .work-action {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    align-self: flex-start;
+    padding-top: 22px;
+    margin-top: auto;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .work-action__label {
+    padding-bottom: 2px;
+    background: linear-gradient(var(--orange), var(--orange)) left 100% / 0 2px
+      no-repeat;
+    transition: background-size 0.35s var(--ease-out);
+  }
+
+  .work-action svg {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .work-card:hover .work-action__label {
+    background-size: 100% 2px;
+  }
+
+  .work-card:hover .work-action svg {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 520px) {
+    .work-card {
+      border-radius: 24px;
+      box-shadow: 5px 6px 0 var(--ink);
+    }
+
+    .work-body {
+      padding: 20px 20px 22px;
+    }
+
+    .work-cover__tag {
+      top: 14px;
+      left: 14px;
+    }
+
+    .work-cover__arrow {
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

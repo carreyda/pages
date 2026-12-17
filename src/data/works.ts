@@ -1,0 +1,37 @@
+export const coverThemes = ['tangerine', 'cobalt', 'lime', 'lilac'] as const;
+
+export type CoverTheme = (typeof coverThemes)[number];
+
+export interface Work {
+  /** 卡片标题；建议 4–12 个字。 */
+  title: string;
+  /** 一两句话介绍它能做什么、怎么玩。 */
+  description: string;
+  /** 相对站点 base 的作品目录，例如 demos/my-tool/；不要以 / 开头。 */
+  path: string;
+  /** 可选：用于首页标签筛选。 */
+  tags?: string[];
+  /** 可选：发布日期，格式 YYYY-MM-DD。 */
+  date?: string;
+  /** 可选：封面配色；不填则按顺序自动轮换。 */
+  theme?: CoverTheme;
+  /** 可选：封面截图，相对 public/ 的文件路径，例如 covers/my-tool.jpg；填写后优先于 theme。 */
+  cover?: string;
+}
+
+/**
+ * 首页唯一的数据来源。
+ * 新增作品时，在 public/demos/<英文短名>/ 放入页面与资源，然后在这里追加一条。
+ */
+export const works: Work[] = [
+  {
+    title: '纸上旅行',
+    description:
+      '搭上纸艺小火车，在立体纸雕车站里选择目的地，逛展览馆、护照和邮局，发现博客、作品与联系方式。',
+    path: 'demos/paper-travel/',
+    tags: ['3D', '互动', '个人主页'],
+    date: '2026-12-18',
+    theme: 'tangerine',
+    cover: 'covers/paper-travel.jpg',
+  },
+];

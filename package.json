@@ -1,0 +1,20 @@
+{
+  "name": "ai-html-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "灵感陈列室：用 Astro 构建的 AI 生成 HTML 小作品聚合站。",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  }
+}
