@@ -44,4 +44,24 @@ export const works: Work[] = [
     theme: 'lime',
     cover: 'covers/event-loop.jpg',
   },
+  {
+    title: '身体里的工厂：消化之旅',
+    description:
+      '跟着一口饭团走进手绘等距消化工厂，从口腔到肠道，边看边弄懂身体怎样拆解、吸收和回收食物。',
+    path: 'demos/digestion/',
+    tags: ['科普', '互动', '可视化', '消化'],
+    date: '2026-12-19',
+    theme: 'lime',
+    cover: 'covers/digestion.jpg',
+  },
+  {
+    title: '身体里的工厂：疫苗特训',
+    description:
+      '走进手绘免疫训练基地，陪一支疫苗经历抗原呈递、抗体生产和免疫记忆特训，看身体如何迎战真正的病毒。',
+    path: 'demos/vaccine/',
+    tags: ['科普', '互动', '可视化', '免疫'],
+    date: '2026-12-19',
+    theme: 'lilac',
+    cover: 'covers/vaccine.jpg',
+  },
 ];
